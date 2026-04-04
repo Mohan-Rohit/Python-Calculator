@@ -1,2 +1,2 @@
 # Python-Calculator
-A basic calculator built using Python with OOP concepts. It performs arithmetic operations and keeps track of calculation history.
+Developed a command-line based calculator application using Python that supports fundamental arithmetic operations along with advanced functionalities like power and square root. The application is designed using object-oriented programming principles and maintains a persistent calculation history using JSON file handling.
