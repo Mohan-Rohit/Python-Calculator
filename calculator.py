@@ -1,64 +1,86 @@
+#Basic Calculator
+import json
+
 class Calculator:
     def __init__(self):
         self.data = []
+        self.load()
+
+    def load(self):
         try:
-            with open("history.txt", "r") as f:
-                self.data = f.read().splitlines()
+            with open("history.json", "r") as f:
+                self.data = json.load(f)
         except FileNotFoundError:
-            pass
+            self.data = []
+        except json.JSONDecodeError:
+            self.data = []
+
+    def save(self):
+        try:
+            with open("history.json", "w") as f:
+                json.dump(self.data, f, indent=4)
+        except Exception as e:
+            print("Data is not saved !!!")
+
+    def record(self, operation, a, b, result):
+        entry = {
+            "operation": operation,
+            "a": a,
+            "b": b,
+            "result": round(result, 2)
+        }
+        self.data.append(entry)
+        self.save()
 
     def add(self,a,b):
         res = a+b
-        self.save("Addition", a, b, res)
+        self.record("Addition", a, b, res)
         return res
 
     def sub(self,a,b):
         res = a-b
-        self.save("Subtraction", a, b, res)
+        self.record("Subtraction", a, b, res)
         return res
 
     def div(self,a,b):
+        if b == 0:
+            raise ValueError("b cannot be zero")
         res = a/b
-        self.save("Division", a, b, res)
+        self.record("Division", a, b, res)
         return res
 
     def mul(self,a,b):
         res = a*b
-        self.save("Multiplication", a, b, res)
+        self.record("Multiplication", a, b, res)
         return res
 
     def remainder(self,a,b):
+        if b == 0:
+            raise ValueError("b cannot be zero")
         res = a%b
-        self.save("Remainder", a, b, res)
+        self.record("Remainder", a, b, res)
         return res
 
     def power(self,a,b):
         res = a**b
-        self.save("Power", a, b, res)
+        self.record("Power", a, b, res)
         return res
 
     def sq(self,a):
         res = a**0.5
-        self.save("Square_Root", a, None, res)
+        self.record("Square_Root", a, None, res)
         return res
-
-    def save(self, operation, a, b, res):
-        if b is not None:
-            record = f"{operation}: {a}, {b} = {res:.2f}"
-        else:
-            record = f"{operation}: {a} = {res:.2f}"
-        self.data.append(record)
-        with open("history.txt", "a") as f:
-            f.write(record + "\n")
-
+    
     def show(self):
         if not self.data:
             print("No history yet.")
         else:
             print("\n--- Calculation History ---")
-            for item in self.data:
-                print(item)
-
+            for i,item in enumerate(self.data,1):
+                if item["b"] is None:
+                    print(f"{i} : {item['operation']} {item['a']} result = {item['result']}")
+                else:
+                    print(f"{i} : {item['operation']} {item['a']} {item['b']} result = {item['result']}")
 cal = Calculator()
 operations = {
     1: ("Addition", cal.add),
@@ -84,17 +106,15 @@ while True:
             if a < 0:
                 print("Cannot find square root of negative number")
             else:
-                print("Square Root of",a,"is:",round(cal.sq(a),2))
+                res = cal.sq(a)
+                print(f"Square root of {a} is {res:.2f}")
         else:
             a=float(input("Enter a value : "))
             b=float(input("Enter b value : "))
             name, func = operations[ch]
-            if b == 0 and func in [cal.div, cal.remainder]:
-                if func == cal.div:
-                    print("Cannot divide by zero")
-                else:
-                    print("Cannot find remainder when divisor is zero")
-            else:
-                print(name, "is:", round(func(a,b), 2)) 
+            res = func(a,b)
+            print(f"{a} {name} {b} is {res:.2f}")
+    except ValueError:
+        print("Invalid input! Please enter a number.")
     except Exception as e:
         print("!!!!Exception Found!!!!",e,sep="\n")
